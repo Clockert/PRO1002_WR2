@@ -7,6 +7,11 @@ import os
 import json
 import random
 
+# Why these imports?
+# - os: Provides operating system interface (though not actively used, good practice for file operations)
+# - json: Essential for reading/writing JSON configuration files (Exercise 6)
+# - random: Needed for generating unpredictable math quiz questions (Exercise 4)
+
 
 # Exercise 1: File to List Converter
 def file_to_list_converter():
@@ -17,10 +22,13 @@ def file_to_list_converter():
     """
     print("\n=== Exercise 1: File to List Converter ===")
 
-    # Create a sample file for demonstration
+    # Why create a sample file?
+    # This ensures users have something to test with immediately, demonstrating
+    # both file creation and the whitespace-stripping functionality
     sample_filename = "sample.txt"
     try:
         with open(sample_filename, 'w') as f:
+            # Intentionally include whitespace to show the cleaning effect
             f.write("  Hello World  \n")
             f.write("Python Programming\n")
             f.write("   File Processing   \n")
@@ -41,17 +49,22 @@ def file_to_list_converter():
             with open(filename, 'r') as file:
                 lines = file.readlines()
 
-            # Strip whitespace from each line
+            # How list comprehension works here:
+            # [line.strip() for line in lines] creates a new list where each element
+            # is the result of calling .strip() on each line from the original list
+            # This removes leading/trailing whitespace including \n newline characters
             cleaned_lines = [line.strip() for line in lines]
 
             print(f"\nFile '{filename}' contents:")
-            print("Raw lines:", lines)
-            print("Cleaned list:", cleaned_lines)
+            print("Raw lines:", lines)  # Shows original with \n and whitespace
+            print("Cleaned list:", cleaned_lines)  # Shows processed result
             print(f"Total lines: {len(cleaned_lines)}")
 
         except FileNotFoundError:
             print(f"Error: The file '{filename}' does not exist.")
         except Exception as e:
+            # Why catch general Exception?
+            # Files might have permission issues, encoding problems, etc.
             print(f"Error reading file: {e}")
 
         continue_reading = input("\nRead another file? (y/n): ").strip().lower()
@@ -61,10 +74,18 @@ def file_to_list_converter():
 
 
 # Exercise 2: Task List Manager
-# First, let's create the tasks module content as a string and write it to a separate file
+# Why create modules dynamically instead of separate files?
+# This approach keeps everything self-contained in one file for educational purposes,
+# while still demonstrating proper module import concepts
 
 def create_tasks_module():
-    """Create the tasks.py module for Exercise 2"""
+    """Create the tasks.py module for Exercise 2
+
+    Why this approach?
+    - Demonstrates dynamic file creation
+    - Shows how Python modules are just .py files
+    - Keeps the exercise self-contained
+    """
     tasks_content = '''"""
 Tasks module for Exercise 2: Task List Manager
 Contains functions to add and remove tasks from a list
@@ -97,7 +118,9 @@ def task_list_manager():
     # Create the tasks module
     create_tasks_module()
 
-    # Import the tasks module
+    # Why import here instead of at the top?
+    # The module doesn't exist until we create it, so we must import after creation
+    # This demonstrates dynamic module loading
     import tasks
 
     task_list = []
@@ -124,16 +147,21 @@ def task_list_manager():
         elif user_input.startswith("remove "):
             to_remove = user_input[7:]  # Remove "remove " prefix
 
-            # Check if it's a number
+            # How dual removal system works:
+            # 1. Check if input is numeric (user wants to remove by position)
+            # 2. If numeric, use list.pop() for direct index removal
+            # 3. If text, use our custom remove_task() function for name matching
+            # Why both? Different user preferences and use cases
             if to_remove.isdigit():
                 task_number = int(to_remove)
                 if 1 <= task_number <= len(task_list):
-                    removed_task = task_list.pop(task_number - 1)  # Convert to 0-based index
+                    # Convert 1-based user input to 0-based Python indexing
+                    removed_task = task_list.pop(task_number - 1)
                     print(f"Removed task {task_number}: {removed_task}")
                 else:
                     print(f"Invalid task number. Please use 1-{len(task_list)}")
             else:
-                # Remove by task name
+                # Remove by task name using our imported function
                 tasks.remove_task(task_list, to_remove)
 
         elif user_input.lower() == "list":
@@ -159,7 +187,11 @@ def math_quiz():
     print("\n=== Exercise 4: Math Quiz with Exception Handling ===")
 
     while True:
-        # Generate two random integers
+        # Why use random.randint(1, 100)?
+        # Range 1-100 provides numbers that are:
+        # - Easy to calculate mentally (educational value)
+        # - Large enough to be challenging
+        # - Avoids negative numbers or zero (keeps it simple)
         num1 = random.randint(1, 100)
         num2 = random.randint(1, 100)
         correct_answer = num1 + num2
@@ -191,6 +223,10 @@ def json_settings_handler():
     print("\n=== Exercise 6: JSON Settings Handler ===")
 
     settings_file = "settings.json"
+    # Why these specific default values?
+    # - "dark": Most developers prefer dark themes (easier on eyes)
+    # - 80: Reasonable volume level (not too loud, not too quiet)
+    # - "english": Safe assumption for international compatibility
     default_settings = {"theme": "dark", "volume": 80, "language": "english"}
 
     try:
@@ -207,6 +243,9 @@ def json_settings_handler():
         print("Created new settings file with defaults.")
 
     except json.JSONDecodeError:
+        # Why handle JSONDecodeError separately?
+        # User might have manually edited the file and broken the JSON format
+        # This provides specific feedback rather than generic error handling
         print("Error: Invalid JSON in settings file. Using defaults.")
         settings = default_settings
 
@@ -279,11 +318,16 @@ def json_settings_handler():
             else:
                 new_value = input(f"Enter new value for {setting_to_change}: ")
 
-            # Try to convert to appropriate type
+            # How type conversion works:
+            # JSON stores everything as strings when input by user
+            # We need to convert back to appropriate Python types
+            # Volume should be numeric for audio level calculations
             if setting_to_change == "volume":
                 try:
                     new_value = int(new_value)
                 except ValueError:
+                    # Why allow invalid volume as string?
+                    # Graceful degradation - don't crash, just warn user
                     print("Volume must be a number. Keeping as string.")
 
             settings[setting_to_change] = new_value
@@ -345,6 +389,12 @@ def simple_calculator():
     # Import the calculator module
     import calculator
 
+    # How the operations dictionary pattern works:
+    # Instead of multiple if/elif statements, we map operator symbols
+    # to their corresponding functions. This makes the code:
+    # - More readable and maintainable
+    # - Easier to extend with new operations
+    # - Follows the "dispatch table" design pattern
     operations = {
         '+': calculator.add,
         '-': calculator.subtract,
@@ -381,10 +431,17 @@ def simple_calculator():
 
             if operation in operations:
                 try:
+                    # How function lookup and calling works:
+                    # operations[operation] retrieves the function object
+                    # (num1, num2) calls that function with arguments
+                    # This is equivalent to: calculator.add(num1, num2) for '+'
                     result = operations[operation](num1, num2)
                     print(f"Result: {num1} {operation} {num2} = {result}")
 
                 except ZeroDivisionError as e:
+                    # Why catch ZeroDivisionError specifically?
+                    # Division by zero is a mathematical impossibility
+                    # Our calculator module raises this exception explicitly
                     print(f"Error: {e}")
 
             else:
@@ -406,6 +463,12 @@ def main():
     print("Advanced Python Practice Tasks - Work Requirement 2")
     print("=" * 50)
 
+    # Why use a dictionary for exercises?
+    # This creates a clean mapping between user input and function calls
+    # The tuple format (name, function) allows us to:
+    # - Display friendly names to users
+    # - Store function references for easy calling
+    # - Add/remove exercises without changing the menu logic
     exercises = {
         "1": ("File to List Converter", file_to_list_converter),
         "2": ("Task List Manager", task_list_manager),
